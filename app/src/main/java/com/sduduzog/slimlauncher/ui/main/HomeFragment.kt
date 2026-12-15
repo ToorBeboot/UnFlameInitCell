@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.LauncherApps
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.os.UserManager
@@ -30,6 +31,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.constraintlayout.motion.widget.MotionLayout
 import androidx.constraintlayout.motion.widget.MotionLayout.TransitionListener
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.navigation.Navigation
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.jkuester.unlauncher.datasource.DataRepository
@@ -91,6 +93,9 @@ class HomeFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            configureLandscapeHome(view as MotionLayout)
+        }
         val adapter1 = HomeAdapter(this, corePreferencesRepo)
         val adapter2 = HomeAdapter(this, corePreferencesRepo)
         val homeFragmentContent = HomeFragmentContentBinding.bind(view)
@@ -137,6 +142,53 @@ class HomeFragment : BaseFragment() {
             homeFragmentContent.homeFragmentDate
                 .visibility = if (clockType != ClockType.none) View.VISIBLE else View.GONE
         }
+    }
+
+    private fun configureLandscapeHome(home: MotionLayout) {
+        val constraints = home.getConstraintSet(R.id.home_motion_01)
+        val parent = ConstraintSet.PARENT_ID
+        val start = ConstraintSet.START
+        val end = ConstraintSet.END
+        val top = ConstraintSet.TOP
+        val bottom = ConstraintSet.BOTTOM
+        val sideMargin = resources.getDimensionPixelSize(R.dimen.margin_sides)
+
+        listOf(R.id.home_fragment_list, R.id.home_fragment_list_exp).forEach { id ->
+            listOf(start, end, top, bottom).forEach { constraints.clear(id, it) }
+            constraints.constrainWidth(id, ConstraintSet.MATCH_CONSTRAINT)
+            constraints.constrainPercentWidth(id, 0.30f)
+            constraints.constrainHeight(id, ConstraintSet.WRAP_CONTENT)
+            constraints.constrainedHeight(id, true)
+            constraints.connect(id, top, parent, top)
+            constraints.connect(id, bottom, parent, bottom)
+            constraints.setVerticalBias(id, 0.5f)
+        }
+        constraints.connect(R.id.home_fragment_list, start, parent, start, sideMargin)
+        constraints.connect(R.id.home_fragment_list_exp, end, parent, end, sideMargin)
+
+        listOf(R.id.home_fragment_time, R.id.home_fragment_analog_time, R.id.home_fragment_bin_time).forEach { id ->
+            listOf(start, end, top, bottom).forEach { constraints.clear(id, it) }
+            constraints.connect(id, start, R.id.home_fragment_list, end)
+            constraints.connect(id, end, R.id.home_fragment_list_exp, start)
+            constraints.connect(id, bottom, R.id.home_fragment_date, top)
+        }
+
+        val date = R.id.home_fragment_date
+        listOf(start, end, top, bottom).forEach { constraints.clear(date, it) }
+        constraints.connect(date, start, R.id.home_fragment_list, end)
+        constraints.connect(date, end, R.id.home_fragment_list_exp, start)
+        constraints.connect(date, top, parent, top)
+        constraints.connect(date, bottom, R.id.home_fragment_options, top)
+        constraints.setVerticalBias(date, 0.7f)
+
+        val call = R.id.home_fragment_call
+        constraints.clear(call, start)
+        constraints.connect(call, start, R.id.home_fragment_list, end)
+
+        val camera = R.id.home_fragment_camera
+        constraints.clear(camera, end)
+        constraints.connect(camera, end, R.id.home_fragment_list_exp, start)
+        home.updateState(R.id.home_motion_01, constraints)
     }
 
     override fun onStart() {

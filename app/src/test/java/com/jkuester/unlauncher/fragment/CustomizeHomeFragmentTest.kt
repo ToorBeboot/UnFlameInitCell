@@ -1,5 +1,7 @@
 package com.jkuester.unlauncher.fragment
 
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.view.LayoutInflater
 import androidx.activity.ComponentActivity
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -66,6 +68,10 @@ class CustomizeHomeFragmentTest {
 
     @Test
     fun onViewCreated() {
+        val resources = mockk<Resources>()
+        val configuration = mockk<Configuration>()
+        every { view.resources } returns resources
+        every { resources.configuration } returns configuration
         val options = mockk<CustomizeHomeBinding>()
         mockkStatic(CustomizeHomeBinding::bind)
         every { CustomizeHomeBinding.bind(any()) } returns options
@@ -84,6 +90,8 @@ class CustomizeHomeFragmentTest {
 
         fragment.onViewCreated(view, null)
 
+        verify(exactly = 1) { view.resources }
+        verify(exactly = 1) { resources.configuration }
         verify(exactly = 1) { CustomizeHomeBinding.bind(view) }
         verify(exactly = 1) { setupCustomizeQuickButtonsBackButton(mActivity) }
         verify(exactly = 1) { setupQuickButtonIcons(prefsRepo, mFragmentManager) }

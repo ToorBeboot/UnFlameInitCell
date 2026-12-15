@@ -1,10 +1,12 @@
 package com.jkuester.unlauncher.fragment
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
+import androidx.constraintlayout.widget.ConstraintSet
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.jkuester.unlauncher.bindings.setupAddHomeAppButton
@@ -35,6 +37,17 @@ class CustomizeHomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (view.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            val layout = CustomizeHomeBinding.bind(view).root
+            ConstraintSet().apply {
+                clone(layout)
+                clear(R.id.add_home_app, ConstraintSet.TOP)
+                connect(R.id.add_home_app, ConstraintSet.BOTTOM, R.id.quick_button_center, ConstraintSet.TOP)
+                constrainHeight(R.id.customise_home_apps_list, ConstraintSet.MATCH_CONSTRAINT)
+                connect(R.id.customise_home_apps_list, ConstraintSet.BOTTOM, R.id.add_home_app, ConstraintSet.TOP)
+                applyTo(layout)
+            }
+        }
         CustomizeHomeBinding
             .bind(view)
             .also(setupCustomizeQuickButtonsBackButton(iActivity))

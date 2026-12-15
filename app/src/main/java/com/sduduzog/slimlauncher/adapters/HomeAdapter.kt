@@ -1,6 +1,8 @@
 package com.sduduzog.slimlauncher.adapters
 
 import android.annotation.SuppressLint
+import android.content.res.Configuration
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,7 +35,12 @@ class HomeAdapter(
             listener.onLaunch(item, it)
         }
         corePreferencesRepo.observe {
-            holder.mLabelView.gravity = it.alignmentFormat.gravity()
+            holder.mLabelView.gravity =
+                if (holder.mLabelView.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                    Gravity.CENTER_HORIZONTAL
+                } else {
+                    it.alignmentFormat.gravity()
+                }
         }
     }
 

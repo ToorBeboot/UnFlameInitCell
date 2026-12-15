@@ -29,6 +29,8 @@ Features:
 - No app icons
 - Customizable app titles
 - Searchable drawer with all apps
+- Portrait and landscape layouts that follow the device's auto-rotate setting
+- Centered home-screen app labels in landscape; configurable alignment in portrait
 - Show/Hide the notification bar on your home screen
 - No wallpapers
 - Multiple color themes

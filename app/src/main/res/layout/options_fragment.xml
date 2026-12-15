@@ -38,6 +38,7 @@
         android:layout_marginStart="@dimen/margin_sides_small"
         android:overScrollMode="ifContentScrolls"
         android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/options_fragment_title" >
 
         <androidx.constraintlayout.widget.ConstraintLayout

@@ -21,9 +21,9 @@
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
+            android:screenOrientation="user"
             android:stateNotNeeded="true"
-            tools:ignore="DiscouragedApi,LockedOrientationActivity"
+            tools:ignore="DiscouragedApi"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
